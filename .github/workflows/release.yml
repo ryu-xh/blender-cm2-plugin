@@ -1,0 +1,31 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build extension zip
+        run: |
+          mkdir -p dist
+          ZIP="$PWD/dist/cm2_mode_sync-${GITHUB_REF_NAME}.zip"
+          cd cm2_mode_sync
+          zip -r "$ZIP" . -x '*.pyc' -x '__pycache__/*'
+          cd ..
+          zip -j "$ZIP" LICENSE
+          ls -l dist
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true

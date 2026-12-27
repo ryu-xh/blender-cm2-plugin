@@ -1,0 +1,21 @@
+schema_version = "1.0.0"
+
+id = "cm2_mode_sync"
+version = "1.0.0"
+name = "CM-2 Mode Sync"
+tagline = "Auto-switch Creator Micro 2 layers to match Blender's mode"
+maintainer = "RYU"
+type = "add-on"
+
+blender_version_min = "5.0.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+]
+copyright = [
+  "2026 RYU",
+]
+
+[permissions]
+network = "Connect to the local Work Louder Input app over a loopback WebSocket"
+files = "Store the Input authorization token in the add-on's config folder"

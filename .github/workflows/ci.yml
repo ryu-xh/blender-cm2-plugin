@@ -1,0 +1,34 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Syntax check (py_compile)
+        run: python -m py_compile cm2_mode_sync/*.py
+
+      - name: Validate manifest
+        run: |
+          python - <<'PY'
+          import tomllib
+          with open("cm2_mode_sync/blender_manifest.toml", "rb") as f:
+              m = tomllib.load(f)
+          required = ["schema_version", "id", "version", "name", "tagline",
+                      "maintainer", "type", "blender_version_min", "license"]
+          missing = [k for k in required if k not in m]
+          assert not missing, "manifest missing keys: %s" % missing
+          assert m["type"] == "add-on", "type must be add-on"
+          assert len(m["tagline"]) <= 64, "tagline too long (<=64)"
+          print("manifest OK:", m["id"], m["version"])
+          PY
